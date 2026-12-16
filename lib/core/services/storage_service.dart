@@ -29,9 +29,13 @@ class StorageService {
   static Future<void> setTotalLevelsCompleted(int value) =>
       _prefs.setInt('totalLevelsCompleted', value);
 
-  static int getModeLevel(String modeKey) => _prefs.getInt('level_') ?? 1;
+  static int getModeLevel(String modeKey) => _prefs.getInt('level_$modeKey') ?? 1;
   static Future<void> setModeLevel(String modeKey, int level) =>
-      _prefs.setInt('level_', level);
+      _prefs.setInt('level_$modeKey', level);
+
+  static String get lastSpinDate => _prefs.getString('lastSpinDate') ?? '';
+  static Future<void> setLastSpinDate(String date) =>
+      _prefs.setString('lastSpinDate', date);
 
   static bool get soundEnabled => _prefs.getBool('soundEnabled') ?? true;
   static Future<void> setSoundEnabled(bool v) => _prefs.setBool('soundEnabled', v);

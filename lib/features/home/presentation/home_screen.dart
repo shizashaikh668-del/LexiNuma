@@ -8,6 +8,7 @@ import '../../daily_challenge/presentation/daily_challenge_screen.dart';
 import '../../math_cross/presentation/math_cross_screen.dart';
 import '../../profile_settings/presentation/profile_and_settings_modals.dart';
 import '../../shop/presentation/get_coins_modal.dart';
+import '../../spin_wheel/presentation/daily_spin_modal.dart';
 import '../../sudoku/presentation/sudoku_screen.dart';
 import '../../word_connect/presentation/word_connect_screen.dart';
 import '../../word_guess/presentation/word_guess_screen.dart';
@@ -76,17 +77,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const Text(
-            'DAILY BRAIN TRAINING',
+            '10-LEVEL CHAPTERS • BRAIN TRAINING',
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 11,
+              fontSize: 10.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 2.0,
+              letterSpacing: 1.6,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          // Hero Card: Daily Brain Challenge
+          // Hero Card: Daily Brain Challenge + Lucky Spin
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -119,10 +120,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: const Icon(
                         Icons.psychology_rounded,
                         color: AppColors.goldLight,
-                        size: 36,
+                        size: 34,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,13 +133,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: TextStyle(
                               color: AppColors.goldLight,
                               fontWeight: FontWeight.w900,
-                              fontSize: 18,
+                              fontSize: 17,
                               letterSpacing: 0.8,
                             ),
                           ),
                           SizedBox(height: 2),
                           Text(
-                            '4-Puzzle Mix • +100 Bonus Coins',
+                            '4-Puzzle Mix • +100 Coins',
                             style: TextStyle(
                               color: Colors.white70,
                               fontSize: 12,
@@ -146,6 +147,32 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => DailySpinModal.show(context),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.greenButtonGradient,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Column(
+                          children: [
+                            const Icon(Icons.casino_rounded,
+                                color: Colors.white, size: 22),
+                            Text(
+                              user.canFreeSpinToday ? 'FREE SPIN' : 'SPIN',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -162,21 +189,21 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
 
-          // 2x2 Puzzle Modes Grid
+          // 2x2 Puzzle Modes Grid with 10-Level Chapter Progress
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 14,
             crossAxisSpacing: 14,
-            childAspectRatio: 0.86,
+            childAspectRatio: 0.80,
             children: [
               _GameModeCard(
                 title: 'WORD\nGUESS',
-                subtitle: '5-Letter Logic',
-                level: user.getModeLevel('word_guess'),
+                chapter: user.getModeChapter('word_guess'),
+                chapterStep: user.getModeChapterStep('word_guess'),
                 icon: Icons.abc_rounded,
                 accentColor: AppColors.orangeLight,
                 buttonStyle: GlossyButtonStyle.gold,
@@ -184,8 +211,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               _GameModeCard(
                 title: 'NUMBER\nSUDOKU',
-                subtitle: 'Classic Grid',
-                level: user.getModeLevel('sudoku'),
+                chapter: user.getModeChapter('sudoku'),
+                chapterStep: user.getModeChapterStep('sudoku'),
                 icon: Icons.grid_4x4_rounded,
                 accentColor: AppColors.cyanLight,
                 buttonStyle: GlossyButtonStyle.cyan,
@@ -193,8 +220,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               _GameModeCard(
                 title: 'WORD\nCONNECT',
-                subtitle: 'Letter Wheel',
-                level: user.getModeLevel('word_connect'),
+                chapter: user.getModeChapter('word_connect'),
+                chapterStep: user.getModeChapterStep('word_connect'),
                 icon: Icons.hub_rounded,
                 accentColor: AppColors.greenLight,
                 buttonStyle: GlossyButtonStyle.green,
@@ -202,8 +229,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               _GameModeCard(
                 title: 'MATH\nCROSS',
-                subtitle: 'Equation Grid',
-                level: user.getModeLevel('math_cross'),
+                chapter: user.getModeChapter('math_cross'),
+                chapterStep: user.getModeChapterStep('math_cross'),
                 icon: Icons.calculate_rounded,
                 accentColor: const Color(0xFFE879F9),
                 buttonStyle: GlossyButtonStyle.slate,
@@ -340,8 +367,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _GameModeCard extends StatelessWidget {
   final String title;
-  final String subtitle;
-  final int level;
+  final int chapter;
+  final int chapterStep;
   final IconData icon;
   final Color accentColor;
   final GlossyButtonStyle buttonStyle;
@@ -349,8 +376,8 @@ class _GameModeCard extends StatelessWidget {
 
   const _GameModeCard({
     required this.title,
-    required this.subtitle,
-    required this.level,
+    required this.chapter,
+    required this.chapterStep,
     required this.icon,
     required this.accentColor,
     required this.buttonStyle,
@@ -360,7 +387,7 @@ class _GameModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: AppColors.cardSurface,
         borderRadius: BorderRadius.circular(22),
@@ -373,54 +400,63 @@ class _GameModeCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: accentColor.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: accentColor, size: 26),
+                child: Icon(icon, color: accentColor, size: 24),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.cardDarkSlot,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: accentColor.withValues(alpha: 0.5)),
                 ),
                 child: Text(
-                  'Lv.$level',
+                  'Ch.$chapter • $chapterStep/10',
                   style: TextStyle(
                     color: accentColor,
                     fontWeight: FontWeight.w800,
-                    fontSize: 11,
+                    fontSize: 10.5,
                   ),
                 ),
               ),
             ],
           ),
-          Column(
-            children: [
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  height: 1.1,
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+              height: 1.1,
+            ),
+          ),
+          // 10-Level Chapter Progress Dots
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(10, (i) {
+              final done = i < chapterStep - 1;
+              final current = i == chapterStep - 1;
+              return Expanded(
+                child: Container(
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 1.2),
+                  decoration: BoxDecoration(
+                    color: done
+                        ? AppColors.greenLight
+                        : (current ? AppColors.goldLight : AppColors.cardDarkSlot),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ],
+              );
+            }),
           ),
           Glossy3DButton(
-            label: 'PLAY',
+            label: chapterStep == 10 ? 'BOSS LV.10' : 'PLAY',
             style: buttonStyle,
             height: 38,
             fontSize: 13,

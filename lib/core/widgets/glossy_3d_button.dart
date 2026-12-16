@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import '../services/feedback_service.dart';
 
 enum GlossyButtonStyle { green, gold, cyan, slate }
 
@@ -67,7 +68,10 @@ class _Glossy3DButtonState extends State<Glossy3DButton> {
     final double pressOffset = _isPressed ? 4.0 : 0.0;
 
     return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapDown: (_) {
+        FeedbackService.tap();
+        setState(() => _isPressed = true);
+      },
       onTapUp: (_) {
         setState(() => _isPressed = false);
         widget.onPressed();

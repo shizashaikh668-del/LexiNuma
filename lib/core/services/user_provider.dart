@@ -9,6 +9,7 @@ class UserProvider extends ChangeNotifier {
   int _avatarIndex = StorageService.avatarIndex;
   bool _isVipNoAds = StorageService.isVipNoAds;
   int _totalLevelsCompleted = StorageService.totalLevelsCompleted;
+  String _lastSpinDate = StorageService.lastSpinDate;
 
   bool _soundEnabled = StorageService.soundEnabled;
   bool _musicEnabled = StorageService.musicEnabled;
@@ -30,12 +31,41 @@ class UserProvider extends ChangeNotifier {
   bool get hapticEnabled => _hapticEnabled;
   bool get remindersEnabled => _remindersEnabled;
 
+  String get _todayKey {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}';
+  }
+
+  bool get canFreeSpinToday => _lastSpinDate != _todayKey;
+
+  void markDailySpinUsed() {
+    _lastSpinDate = _todayKey;
+    StorageService.setLastSpinDate(_lastSpinDate);
+    notifyListeners();
+  }
+
   int getModeLevel(String modeKey) => StorageService.getModeLevel(modeKey);
+
+  int getModeChapter(String modeKey) => ((getModeLevel(modeKey) - 1) ~/ 10) + 1;
+
+  int getModeChapterStep(String modeKey) => ((getModeLevel(modeKey) - 1) % 10) + 1;
 
   void addCoins(int amount) {
     final multiplier = _isVipNoAds ? 2 : 1;
     _coins += amount * multiplier;
     StorageService.setCoins(_coins);
+    notifyListeners();
+  }
+
+  void addXp(int amount) {
+    _xp += amount;
+    StorageService.setXp(_xp);
+    notifyListeners();
+  }
+
+  void incrementStreak() {
+    _streak += 1;
+    StorageService.setStreak(_streak);
     notifyListeners();
   }
 
@@ -47,27 +77,27 @@ class UserProvider extends ChangeNotifier {
     return true;
   }
 
-  void incrementStreak() {
-    _streak += 1;
-    StorageService.setStreak(_streak);
-    notifyListeners();
-  }
-
-  void completeLevel({
+  int completeLevel({
     required String modeKey,
     int baseCoins = 25,
     int xpEarned = 50,
   }) {
-    final nextLevel = getModeLevel(modeKey) + 1;
+    final finishedLevel = getModeLevel(modeKey);
+    final nextLevel = finishedLevel + 1;
     StorageService.setModeLevel(modeKey, nextLevel);
 
     _totalLevelsCompleted += 1;
     StorageService.setTotalLevelsCompleted(_totalLevelsCompleted);
 
-    _xp += xpEarned;
+    final isChapterComplete = finishedLevel % 10 == 0;
+    final totalCoinsWon = isChapterComplete ? baseCoins + 150 : baseCoins;
+    final totalXpWon = isChapterComplete ? xpEarned + 100 : xpEarned;
+
+    _xp += totalXpWon;
     StorageService.setXp(_xp);
 
-    addCoins(baseCoins);
+    addCoins(totalCoinsWon);
+    return totalCoinsWon;
   }
 
   void updateProfile({required String name, required int avatar}) {
