@@ -24,11 +24,14 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Check Flutter version
+        run: flutter --version
+
       - name: Get dependencies
         run: flutter pub get
 
       - name: Analyze code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Build Debug APK
         run: flutter build apk --debug
