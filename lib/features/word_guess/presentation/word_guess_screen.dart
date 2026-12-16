@@ -24,6 +24,9 @@ class WordGuessScreen extends StatefulWidget {
 enum _LetterState { empty, absent, present, correct }
 
 class _WordGuessScreenState extends State<WordGuessScreen> {
+  static const int _maxRows = 4;
+  static const int _wordLength = 5;
+
   static const List<String> _wordBank = [
     'BRAIN', 'LOGIC', 'SPARK', 'SMART', 'QUEST',
     'SHINE', 'FOCUS', 'PRIZE', 'SWIFT', 'CROWN',
@@ -55,8 +58,8 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     final user = context.read<UserProvider>();
     final level = user.getModeLevel('word_guess');
     _targetWord = _wordBank[(level - 1) % _wordBank.length];
-    _board = List.generate(6, (_) => List.filled(5, ''));
-    _states = List.generate(6, (_) => List.filled(5, _LetterState.empty));
+    _board = List.generate(_maxRows, (_) => List.filled(_wordLength, ''));
+    _states = List.generate(_maxRows, (_) => List.filled(_wordLength, _LetterState.empty));
     _keyStates.clear();
     _currentRow = 0;
     _currentCol = 0;
@@ -81,7 +84,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
       return;
     }
 
-    if (_currentCol < 5) {
+    if (_currentCol < _wordLength) {
       setState(() {
         _board[_currentRow][_currentCol] = key;
         _currentCol++;
@@ -90,7 +93,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
   }
 
   void _submitRow() {
-    if (_currentCol < 5) {
+    if (_currentCol < _wordLength) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Enter all 5 letters first!'),
@@ -102,19 +105,19 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
 
     final guess = _board[_currentRow].join();
     final targetChars = _targetWord.split('');
-    final rowStates = List<_LetterState>.filled(5, _LetterState.absent);
-    final used = List<bool>.filled(5, false);
+    final rowStates = List<_LetterState>.filled(_wordLength, _LetterState.absent);
+    final used = List<bool>.filled(_wordLength, false);
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < _wordLength; i++) {
       if (guess[i] == targetChars[i]) {
         rowStates[i] = _LetterState.correct;
         used[i] = true;
       }
     }
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < _wordLength; i++) {
       if (rowStates[i] == _LetterState.correct) continue;
-      for (int j = 0; j < 5; j++) {
+      for (int j = 0; j < _wordLength; j++) {
         if (!used[j] && guess[i] == targetChars[j]) {
           rowStates[i] = _LetterState.present;
           used[j] = true;
@@ -125,7 +128,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
 
     setState(() {
       _states[_currentRow] = rowStates;
-      for (int i = 0; i < 5; i++) {
+      for (int i = 0; i < _wordLength; i++) {
         final ch = guess[i];
         final prev = _keyStates[ch];
         final next = rowStates[i];
@@ -160,7 +163,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
       return;
     }
 
-    if (_currentRow == 5) {
+    if (_currentRow == _maxRows - 1) {
       _roundOver = true;
       showDialog(
         context: context,
@@ -199,7 +202,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
       return;
     }
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < _wordLength; i++) {
       final ch = _targetWord[i];
       if (_keyStates[ch] != _LetterState.correct) {
         setState(() {
@@ -238,17 +241,17 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     final isSpecial = isEnter || isDel;
     final state = _keyStates[key] ?? _LetterState.empty;
 
-    Color topColor = const Color(0xFF433285);
-    Color bottomColor = const Color(0xFF2C1F5E);
-    Color shadowColor = const Color(0xFF170F38);
+    Color topColor = const Color(0xFF4A3791);
+    Color bottomColor = const Color(0xFF302266);
+    Color shadowColor = const Color(0xFF160E36);
 
     if (isEnter) {
       topColor = AppColors.greenLight;
       bottomColor = AppColors.greenPrimary;
       shadowColor = const Color(0xFF14532D);
     } else if (isDel) {
-      topColor = const Color(0xFF563D99);
-      bottomColor = const Color(0xFF39266E);
+      topColor = const Color(0xFF5D42A6);
+      bottomColor = const Color(0xFF3D2975);
       shadowColor = const Color(0xFF1C1240);
     } else if (state == _LetterState.correct) {
       topColor = AppColors.greenLight;
@@ -265,17 +268,17 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     }
 
     return Expanded(
-      flex: isSpecial ? 15 : 10,
+      flex: isSpecial ? 16 : 10,
       child: GestureDetector(
         onTap: () => _onKeyTap(key),
         child: Container(
-          height: 46,
-          margin: const EdgeInsets.symmetric(horizontal: 2.2),
+          height: 54,
+          margin: const EdgeInsets.symmetric(horizontal: 2.5),
           decoration: BoxDecoration(
             color: shadowColor,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(11),
           ),
-          padding: const EdgeInsets.only(bottom: 3.5),
+          padding: const EdgeInsets.only(bottom: 4),
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -283,15 +286,15 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 end: Alignment.bottomCenter,
                 colors: [topColor, bottomColor],
               ),
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: Colors.white.withValues(alpha: state == _LetterState.absent ? 0.08 : 0.25),
+                color: Colors.white.withValues(alpha: state == _LetterState.absent ? 0.08 : 0.28),
                 width: 1,
               ),
             ),
             child: Center(
               child: isDel
-                  ? const Icon(Icons.backspace_rounded, color: Colors.white, size: 18)
+                  ? const Icon(Icons.backspace_rounded, color: Colors.white, size: 20)
                   : FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Padding(
@@ -301,8 +304,8 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                           style: TextStyle(
                             color: state == _LetterState.absent ? Colors.white54 : Colors.white,
                             fontWeight: FontWeight.w900,
-                            fontSize: isEnter ? 11 : 15,
-                            letterSpacing: isEnter ? 0.4 : 0,
+                            fontSize: isEnter ? 12 : 17,
+                            letterSpacing: isEnter ? 0.5 : 0,
                           ),
                         ),
                       ),
@@ -330,7 +333,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 onCoinsTap: () => GetCoinsModal.show(context),
                 onSettingsTap: () => ProfileAndSettingsModals.showSettings(context),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
@@ -369,18 +372,18 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 ),
               ),
               const Spacer(),
-              // 6x5 Word Grid
+              // 4x5 Word Grid (4 rows x 5 boxes)
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 330),
+                constraints: const BoxConstraints(maxWidth: 340),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
-                    children: List.generate(6, (r) {
+                    children: List.generate(_maxRows, (r) {
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 7),
+                        padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(5, (c) {
+                          children: List.generate(_wordLength, (c) {
                             final letter = _board[r][c];
                             final state = _states[r][c];
                             final isActive = r == _currentRow && c == _currentCol;
@@ -388,17 +391,17 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                               child: AspectRatio(
                                 aspectRatio: 1,
                                 child: Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                                  margin: const EdgeInsets.symmetric(horizontal: 4),
                                   decoration: BoxDecoration(
                                     color: _tileColor(state),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
                                       color: isActive
                                           ? AppColors.goldLight
                                           : (letter.isNotEmpty
                                               ? AppColors.cyanLight
                                               : AppColors.cardBorderSubtle),
-                                      width: isActive ? 2.2 : 1.5,
+                                      width: isActive ? 2.4 : 1.6,
                                     ),
                                   ),
                                   child: Center(
@@ -406,7 +409,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                                       letter,
                                       style: const TextStyle(
                                         color: Colors.white,
-                                        fontSize: 23,
+                                        fontSize: 26,
                                         fontWeight: FontWeight.w900,
                                       ),
                                     ),
@@ -422,20 +425,20 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 ),
               ),
               const Spacer(),
-              // Staggered 3D QWERTY Keyboard Container
+              // Spacious 3D Staggered QWERTY Keyboard
               Container(
-                margin: const EdgeInsets.fromLTRB(6, 0, 6, 12),
-                padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+                margin: const EdgeInsets.fromLTRB(6, 0, 6, 14),
+                padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
                 decoration: BoxDecoration(
-                  color: AppColors.cardDarkSlot.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.cardBorderSubtle, width: 1.2),
+                  color: AppColors.cardDarkSlot.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: AppColors.cardBorderSubtle, width: 1.3),
                 ),
                 child: Column(
                   children: List.generate(_keyboardRows.length, (rowIndex) {
                     final row = _keyboardRows[rowIndex];
                     return Padding(
-                      padding: EdgeInsets.only(bottom: rowIndex == 2 ? 0 : 7),
+                      padding: EdgeInsets.only(bottom: rowIndex == 2 ? 0 : 9),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
