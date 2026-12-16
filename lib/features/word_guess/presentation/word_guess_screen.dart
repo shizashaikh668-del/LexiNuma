@@ -105,7 +105,6 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     final rowStates = List<_LetterState>.filled(5, _LetterState.absent);
     final used = List<bool>.filled(5, false);
 
-    // Pass 1: Exact matches
     for (int i = 0; i < 5; i++) {
       if (guess[i] == targetChars[i]) {
         rowStates[i] = _LetterState.correct;
@@ -113,7 +112,6 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
       }
     }
 
-    // Pass 2: Misplaced matches
     for (int i = 0; i < 5; i++) {
       if (rowStates[i] == _LetterState.correct) continue;
       for (int j = 0; j < 5; j++) {
@@ -234,6 +232,88 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     }
   }
 
+  Widget _buildKeyTile(String key) {
+    final isEnter = key == 'ENTER';
+    final isDel = key == 'DEL';
+    final isSpecial = isEnter || isDel;
+    final state = _keyStates[key] ?? _LetterState.empty;
+
+    Color topColor = const Color(0xFF433285);
+    Color bottomColor = const Color(0xFF2C1F5E);
+    Color shadowColor = const Color(0xFF170F38);
+
+    if (isEnter) {
+      topColor = AppColors.greenLight;
+      bottomColor = AppColors.greenPrimary;
+      shadowColor = const Color(0xFF14532D);
+    } else if (isDel) {
+      topColor = const Color(0xFF563D99);
+      bottomColor = const Color(0xFF39266E);
+      shadowColor = const Color(0xFF1C1240);
+    } else if (state == _LetterState.correct) {
+      topColor = AppColors.greenLight;
+      bottomColor = AppColors.greenPrimary;
+      shadowColor = const Color(0xFF14532D);
+    } else if (state == _LetterState.present) {
+      topColor = AppColors.orangeLight;
+      bottomColor = AppColors.orangePrimary;
+      shadowColor = const Color(0xFF7C2D12);
+    } else if (state == _LetterState.absent) {
+      topColor = const Color(0xFF241B46);
+      bottomColor = const Color(0xFF1B1436);
+      shadowColor = const Color(0xFF100B24);
+    }
+
+    return Expanded(
+      flex: isSpecial ? 15 : 10,
+      child: GestureDetector(
+        onTap: () => _onKeyTap(key),
+        child: Container(
+          height: 46,
+          margin: const EdgeInsets.symmetric(horizontal: 2.2),
+          decoration: BoxDecoration(
+            color: shadowColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          padding: const EdgeInsets.only(bottom: 3.5),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [topColor, bottomColor],
+              ),
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: state == _LetterState.absent ? 0.08 : 0.25),
+                width: 1,
+              ),
+            ),
+            child: Center(
+              child: isDel
+                  ? const Icon(Icons.backspace_rounded, color: Colors.white, size: 18)
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Text(
+                          key,
+                          style: TextStyle(
+                            color: state == _LetterState.absent ? Colors.white54 : Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: isEnter ? 11 : 15,
+                            letterSpacing: isEnter ? 0.4 : 0,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final level = context.watch<UserProvider>().getModeLevel('word_guess');
@@ -251,7 +331,6 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 onSettingsTap: () => ProfileAndSettingsModals.showSettings(context),
               ),
               const SizedBox(height: 6),
-              // Hint bar
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
@@ -291,107 +370,82 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
               ),
               const Spacer(),
               // 6x5 Word Grid
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 34),
-                child: Column(
-                  children: List.generate(6, (r) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(5, (c) {
-                          final letter = _board[r][c];
-                          final state = _states[r][c];
-                          final isActive = r == _currentRow && c == _currentCol;
-                          return Expanded(
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 4),
-                                decoration: BoxDecoration(
-                                  color: _tileColor(state),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isActive
-                                        ? AppColors.goldLight
-                                        : (letter.isNotEmpty
-                                            ? AppColors.cyanLight
-                                            : AppColors.cardBorderSubtle),
-                                    width: isActive ? 2.2 : 1.5,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 330),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: List.generate(6, (r) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 7),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(5, (c) {
+                            final letter = _board[r][c];
+                            final state = _states[r][c];
+                            final isActive = r == _currentRow && c == _currentCol;
+                            return Expanded(
+                              child: AspectRatio(
+                                aspectRatio: 1,
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                                  decoration: BoxDecoration(
+                                    color: _tileColor(state),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: isActive
+                                          ? AppColors.goldLight
+                                          : (letter.isNotEmpty
+                                              ? AppColors.cyanLight
+                                              : AppColors.cardBorderSubtle),
+                                      width: isActive ? 2.2 : 1.5,
+                                    ),
                                   ),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    letter,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w900,
+                                  child: Center(
+                                    child: Text(
+                                      letter,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 23,
+                                        fontWeight: FontWeight.w900,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        }),
-                      ),
-                    );
-                  }),
+                            );
+                          }),
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ),
               const Spacer(),
-              // QWERTY Keyboard
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 0, 6, 14),
+              // Staggered 3D QWERTY Keyboard Container
+              Container(
+                margin: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+                padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+                decoration: BoxDecoration(
+                  color: AppColors.cardDarkSlot.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.cardBorderSubtle, width: 1.2),
+                ),
                 child: Column(
-                  children: _keyboardRows.map((row) {
+                  children: List.generate(_keyboardRows.length, (rowIndex) {
+                    final row = _keyboardRows[rowIndex];
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
+                      padding: EdgeInsets.only(bottom: rowIndex == 2 ? 0 : 7),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: row.map((key) {
-                          final isSpecial = key == 'ENTER' || key == 'DEL';
-                          final state = _keyStates[key] ?? _LetterState.empty;
-                          Color bg = AppColors.cardSurface;
-                          if (key == 'ENTER') bg = AppColors.greenPrimary;
-                          if (state == _LetterState.correct) bg = AppColors.greenPrimary;
-                          if (state == _LetterState.present) bg = AppColors.orangePrimary;
-                          if (state == _LetterState.absent) bg = const Color(0xFF1F163D);
-
-                          return Expanded(
-                            flex: isSpecial ? 15 : 10,
-                            child: GestureDetector(
-                              onTap: () => _onKeyTap(key),
-                              child: Container(
-                                height: 46,
-                                margin: const EdgeInsets.symmetric(horizontal: 2),
-                                decoration: BoxDecoration(
-                                  color: bg,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                  ),
-                                ),
-                                child: Center(
-                                  child: key == 'DEL'
-                                      ? const Icon(Icons.backspace_outlined,
-                                          color: Colors.white, size: 18)
-                                      : Text(
-                                          key,
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: isSpecial ? 11 : 15,
-                                          ),
-                                        ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
+                        children: [
+                          if (rowIndex == 1) const Spacer(flex: 5),
+                          ...row.map(_buildKeyTile),
+                          if (rowIndex == 1) const Spacer(flex: 5),
+                        ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ),
               ),
             ],
