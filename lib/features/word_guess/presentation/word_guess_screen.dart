@@ -272,13 +272,13 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
       child: GestureDetector(
         onTap: () => _onKeyTap(key),
         child: Container(
-          height: 54,
+          height: 62,
           margin: const EdgeInsets.symmetric(horizontal: 2.5),
           decoration: BoxDecoration(
             color: shadowColor,
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.only(bottom: 4.5),
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -286,7 +286,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 end: Alignment.bottomCenter,
                 colors: [topColor, bottomColor],
               ),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(11),
               border: Border.all(
                 color: Colors.white.withValues(alpha: state == _LetterState.absent ? 0.08 : 0.28),
                 width: 1,
@@ -294,7 +294,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
             ),
             child: Center(
               child: isDel
-                  ? const Icon(Icons.backspace_rounded, color: Colors.white, size: 20)
+                  ? const Icon(Icons.backspace_rounded, color: Colors.white, size: 22)
                   : FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Padding(
@@ -304,7 +304,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                           style: TextStyle(
                             color: state == _LetterState.absent ? Colors.white54 : Colors.white,
                             fontWeight: FontWeight.w900,
-                            fontSize: isEnter ? 12 : 17,
+                            fontSize: isEnter ? 13 : 18,
                             letterSpacing: isEnter ? 0.5 : 0,
                           ),
                         ),
@@ -333,7 +333,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                 onCoinsTap: () => GetCoinsModal.show(context),
                 onSettingsTap: () => ProfileAndSettingsModals.showSettings(context),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
@@ -371,12 +371,12 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
-              // 4x5 Word Grid (4 rows x 5 boxes)
+              const SizedBox(height: 14),
+              // 4x5 Word Grid positioned right below the hint bar (Yellow zone)
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 340),
+                constraints: const BoxConstraints(maxWidth: 350),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: Column(
                     children: List.generate(_maxRows, (r) {
                       return Padding(
@@ -424,31 +424,31 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                   ),
                 ),
               ),
-              const Spacer(),
-              // Spacious 3D Staggered QWERTY Keyboard
-              Container(
-                margin: const EdgeInsets.fromLTRB(6, 0, 6, 14),
-                padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
-                decoration: BoxDecoration(
-                  color: AppColors.cardDarkSlot.withValues(alpha: 0.78),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: AppColors.cardBorderSubtle, width: 1.3),
-                ),
-                child: Column(
-                  children: List.generate(_keyboardRows.length, (rowIndex) {
-                    final row = _keyboardRows[rowIndex];
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: rowIndex == 2 ? 0 : 9),
-                      child: Row(
+              const SizedBox(height: 14),
+              // Expanded 3D Staggered QWERTY Keyboard filling up to the Red zone
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+                  padding: const EdgeInsets.fromLTRB(6, 14, 6, 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardDarkSlot.withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.cardBorderSubtle, width: 1.3),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(_keyboardRows.length, (rowIndex) {
+                      final row = _keyboardRows[rowIndex];
+                      return Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (rowIndex == 1) const Spacer(flex: 5),
                           ...row.map(_buildKeyTile),
                           if (rowIndex == 1) const Spacer(flex: 5),
                         ],
-                      ),
-                    );
-                  }),
+                      );
+                    }),
+                  ),
                 ),
               ),
             ],
