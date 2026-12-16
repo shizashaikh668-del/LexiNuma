@@ -4,8 +4,13 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/user_provider.dart';
 import '../../../core/widgets/glossy_3d_button.dart';
 import '../../../core/widgets/top_status_bar.dart';
+import '../../daily_challenge/presentation/daily_challenge_screen.dart';
+import '../../math_cross/presentation/math_cross_screen.dart';
 import '../../profile_settings/presentation/profile_and_settings_modals.dart';
 import '../../shop/presentation/get_coins_modal.dart';
+import '../../sudoku/presentation/sudoku_screen.dart';
+import '../../word_connect/presentation/word_connect_screen.dart';
+import '../../word_guess/presentation/word_guess_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,14 +22,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _navIndex = 0;
 
-  void _openModePlaceholder(String title, String modeKey) {
-    final level = context.read<UserProvider>().getModeLevel(modeKey);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$title — Level $level loading next!'),
-        backgroundColor: AppColors.cardSurface,
-        duration: const Duration(seconds: 2),
-      ),
+  void _navigateTo(Widget screen) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => screen),
     );
   }
 
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: _navIndex == 0
                     ? _buildDashboardTab(user)
-                    : _buildComingSoonTab(_navIndex),
+                    : _buildLeagueOrAwardsTab(_navIndex, user),
               ),
               _buildBottomNavBar(),
             ],
@@ -63,7 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
       child: Column(
         children: [
-          // Brand Logo Header
           ShaderMask(
             shaderCallback: (bounds) => AppColors.goldGradient.createShader(bounds),
             child: const Text(
@@ -158,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: GlossyButtonStyle.gold,
                   height: 48,
                   fontSize: 16,
-                  onPressed: () => _openModePlaceholder('Daily Challenge', 'daily'),
+                  onPressed: () => _navigateTo(const DailyChallengeScreen()),
                 ),
               ],
             ),
@@ -181,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.abc_rounded,
                 accentColor: AppColors.orangeLight,
                 buttonStyle: GlossyButtonStyle.gold,
-                onTap: () => _openModePlaceholder('Word Guess', 'word_guess'),
+                onTap: () => _navigateTo(const WordGuessScreen()),
               ),
               _GameModeCard(
                 title: 'NUMBER\nSUDOKU',
@@ -190,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.grid_4x4_rounded,
                 accentColor: AppColors.cyanLight,
                 buttonStyle: GlossyButtonStyle.cyan,
-                onTap: () => _openModePlaceholder('Number Sudoku', 'sudoku'),
+                onTap: () => _navigateTo(const SudokuScreen()),
               ),
               _GameModeCard(
                 title: 'WORD\nCONNECT',
@@ -199,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.hub_rounded,
                 accentColor: AppColors.greenLight,
                 buttonStyle: GlossyButtonStyle.green,
-                onTap: () => _openModePlaceholder('Word Connect', 'word_connect'),
+                onTap: () => _navigateTo(const WordConnectScreen()),
               ),
               _GameModeCard(
                 title: 'MATH\nCROSS',
@@ -208,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.calculate_rounded,
                 accentColor: const Color(0xFFE879F9),
                 buttonStyle: GlossyButtonStyle.slate,
-                onTap: () => _openModePlaceholder('Math Cross', 'math_cross'),
+                onTap: () => _navigateTo(const MathCrossScreen()),
               ),
             ],
           ),
@@ -217,48 +216,82 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildComingSoonTab(int index) {
-    final labels = ['Home', 'Leagues', 'Trophies', 'Treasury'];
-    final icons = [
-      Icons.home_rounded,
-      Icons.leaderboard_rounded,
-      Icons.emoji_events_rounded,
-      Icons.storefront_rounded,
+  Widget _buildLeagueOrAwardsTab(int index, UserProvider user) {
+    final isLeagues = index == 1;
+    final leagues = [
+      ('Bronze Mind', 0),
+      ('Silver Scholar', 250),
+      ('Gold Strategist', 750),
+      ('Diamond Grandmaster', 1500),
     ];
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icons[index], color: AppColors.goldLight, size: 68),
-            const SizedBox(height: 12),
-            Text(
-              labels[index].toUpperCase(),
-              style: const TextStyle(
-                color: AppColors.goldLight,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-              ),
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          Icon(
+            isLeagues ? Icons.leaderboard_rounded : Icons.emoji_events_rounded,
+            color: AppColors.goldLight,
+            size: 56,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            isLeagues ? 'BRAIN LEAGUES' : 'TROPHY ROOM',
+            style: const TextStyle(
+              color: AppColors.goldLight,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Complete puzzle levels to climb weekly ranks and unlock trophies!',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: ListView.builder(
+              itemCount: leagues.length,
+              itemBuilder: (_, i) {
+                final (name, reqXp) = leagues[i];
+                final unlocked = user.xp >= reqXp;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardSurface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: unlocked ? AppColors.goldLight : AppColors.cardBorderSubtle,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        unlocked ? Icons.verified_rounded : Icons.lock_outline_rounded,
+                        color: unlocked ? AppColors.greenLight : AppColors.textMuted,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          isLeagues ? name : 'Milestone #${i + 1}: $name',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$reqXp XP',
+                        style: const TextStyle(
+                          color: AppColors.goldLight,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-            if (index == 3) ...[
-              const SizedBox(height: 18),
-              Glossy3DButton(
-                label: 'OPEN COIN TREASURY',
-                style: GlossyButtonStyle.gold,
-                width: 240,
-                onPressed: () => GetCoinsModal.show(context),
-              ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -296,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _NavItem(
             icon: Icons.monetization_on_rounded,
             label: 'Coins',
-            isSelected: _navIndex == 3,
+            isSelected: false,
             onTap: () => GetCoinsModal.show(context),
           ),
         ],
