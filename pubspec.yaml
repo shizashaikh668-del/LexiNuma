@@ -1,4 +1,4 @@
-﻿name: lexinuma
+name: lexinuma
 description: "LexiNuma - Daily Word, Number, Math & Logic Brain Training Puzzles"
 publish_to: 'none'
 version: 1.0.0+1
@@ -20,6 +20,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
+  image: ^4.13.1
 
 flutter:
   uses-material-design: true
