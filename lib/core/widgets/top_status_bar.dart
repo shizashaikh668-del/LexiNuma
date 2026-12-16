@@ -36,7 +36,6 @@ class TopStatusBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          // Left: Back Button OR Profile Avatar
           if (onBack != null)
             _CircleActionButton(
               icon: Icons.arrow_back_ios_new_rounded,
@@ -58,7 +57,7 @@ class TopStatusBar extends StatelessWidget {
                       border: Border.all(color: AppColors.goldLight, width: 2),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.goldPrimary.withOpacity(0.3),
+                          color: AppColors.goldPrimary.withValues(alpha: 0.3),
                           blurRadius: 8,
                         ),
                       ],
@@ -79,7 +78,7 @@ class TopStatusBar extends StatelessWidget {
                         border: Border.all(color: AppColors.goldLight, width: 1),
                       ),
                       child: Text(
-                        'Lv.',
+                        'Lv.${user.playerLevel}',
                         style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
@@ -94,7 +93,6 @@ class TopStatusBar extends StatelessWidget {
 
           const Spacer(),
 
-          // Center: Level Pill OR Streak Pill
           if (centerTitle != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -127,7 +125,7 @@ class TopStatusBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    ' Day Streak',
+                    '${user.streak} Day Streak',
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -146,7 +144,6 @@ class TopStatusBar extends StatelessWidget {
 
           const Spacer(),
 
-          // Right: Coins Pill + Settings Gear
           GestureDetector(
             onTap: onCoinsTap,
             child: Container(
@@ -163,7 +160,7 @@ class TopStatusBar extends StatelessWidget {
                       color: AppColors.goldPrimary, size: 18),
                   const SizedBox(width: 5),
                   Text(
-                    '',
+                    '${user.coins}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,

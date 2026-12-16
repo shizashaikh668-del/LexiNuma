@@ -47,6 +47,12 @@ class UserProvider extends ChangeNotifier {
     return true;
   }
 
+  void incrementStreak() {
+    _streak += 1;
+    StorageService.setStreak(_streak);
+    notifyListeners();
+  }
+
   void completeLevel({
     required String modeKey,
     int baseCoins = 25,

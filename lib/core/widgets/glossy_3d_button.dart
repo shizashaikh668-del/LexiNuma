@@ -102,7 +102,7 @@ class _Glossy3DButtonState extends State<Glossy3DButton> {
                   gradient: _gradient,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.35),
+                    color: Colors.white.withValues(alpha: 0.35),
                     width: 1.5,
                   ),
                 ),
@@ -115,7 +115,7 @@ class _Glossy3DButtonState extends State<Glossy3DButton> {
                       height: widget.height * 0.35,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.22),
+                          color: Colors.white.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),

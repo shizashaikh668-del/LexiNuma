@@ -30,7 +30,7 @@ class VictoryPopupModal extends StatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.75),
+      barrierColor: Colors.black.withValues(alpha: 0.75),
       builder: (_) => VictoryPopupModal(
         levelCompleted: levelCompleted,
         coinsWon: coinsWon,
@@ -82,7 +82,7 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
               border: Border.all(color: AppColors.goldLight, width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.goldPrimary.withOpacity(0.35),
+                  color: AppColors.goldPrimary.withValues(alpha: 0.35),
                   blurRadius: 24,
                   spreadRadius: 2,
                 ),
@@ -91,12 +91,11 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Trophy Icon
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.goldPrimary.withOpacity(0.18),
+                    color: AppColors.goldPrimary.withValues(alpha: 0.18),
                   ),
                   child: const Icon(
                     Icons.emoji_events_rounded,
@@ -106,7 +105,7 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'LEVEL \nCOMPLETE!',
+                  'LEVEL ${widget.levelCompleted}\nCOMPLETE!',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppColors.goldLight,
@@ -117,7 +116,6 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // 3 Golden Stars
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -130,7 +128,6 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                // Reward & Streak Box
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
@@ -150,7 +147,7 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '+',
+                                '+${widget.coinsWon}',
                                 style: const TextStyle(
                                   color: AppColors.goldLight,
                                   fontWeight: FontWeight.w900,
@@ -172,14 +169,14 @@ class _VictoryPopupModalState extends State<VictoryPopupModal> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.orangePrimary.withOpacity(0.25),
+                          color: AppColors.orangePrimary.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.orangeLight),
                         ),
                         child: Row(
                           children: [
                             Text(
-                              ' Day Streak',
+                              '$streak Day Streak',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,

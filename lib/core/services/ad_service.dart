@@ -10,7 +10,6 @@ class AdService {
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
 
-  // Google Official Test Ad Unit IDs (Replace with real IDs before Play Store release)
   String get bannerAdUnitId {
     if (kIsWeb) return '';
     return Platform.isAndroid
@@ -63,7 +62,6 @@ class AdService {
     );
   }
 
-  /// Shows interstitial only after 5-level grace period and every 2 completed levels
   void maybeShowLevelInterstitial() {
     if (StorageService.isVipNoAds) return;
     final completed = StorageService.totalLevelsCompleted;
@@ -104,7 +102,6 @@ class AdService {
       );
       _rewardedAd = null;
     } else {
-      // Fallback reward in dev/offline mode so player isn't blocked
       onRewardEarned();
       loadRewarded();
     }
